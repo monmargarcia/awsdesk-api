@@ -6,6 +6,7 @@ import {
   DescribeNatGatewaysCommand,
   DescribeInternetGatewaysCommand,
   DescribeNetworkInterfacesCommand,
+  type RouteTable,
 } from "@aws-sdk/client-ec2";
 import { getClient } from "../lib/aws.js";
 
@@ -30,8 +31,8 @@ export default async function topologyRoutes(app: FastifyInstance) {
       ]);
 
       // subnet -> route table (explicit association, else VPC main table)
-      const rtBySubnet = new Map<string, (typeof routeTables.RouteTables)[0]>();
-      const mainRtByVpc = new Map<string, (typeof routeTables.RouteTables)[0]>();
+      const rtBySubnet = new Map<string, RouteTable>();
+      const mainRtByVpc = new Map<string, RouteTable>();
       for (const rt of routeTables.RouteTables ?? []) {
         for (const assoc of rt.Associations ?? []) {
           if (assoc.Main && rt.VpcId) mainRtByVpc.set(rt.VpcId, rt);

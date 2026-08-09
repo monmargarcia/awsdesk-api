@@ -1,0 +1,74 @@
+# AWSDesk spoke-account onboarding
+# Deploy this once in EACH account the platform should see.
+# Console: CloudFormation > Create stack > upload this file.
+AWSTemplateFormatVersion: "2010-09-09"
+Description: AWSDesk read-only cross-account role
+
+Parameters:
+  HubAccountId:
+    Type: String
+    Description: AWS account id where platform-svc lives
+  ExternalId:
+    Type: String
+    NoEcho: true
+    Description: Must match AWSDESK_EXTERNAL_ID in the platform env
+
+Resources:
+  AWSDeskReadOnlyRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: AWSDeskReadOnlyRole
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub arn:aws:iam::${HubAccountId}:user/platform-svc
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref ExternalId
+      Policies:
+        - PolicyName: awsdesk-read-only
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ecs:Describe*
+                  - ecs:List*
+                  - rds:Describe*
+                  - rds:ListTagsForResource
+                  - cloudwatch:Describe*
+                  - cloudwatch:Get*
+                  - cloudwatch:List*
+                  - logs:Describe*
+                  - logs:Get*
+                  - logs:FilterLogEvents
+                  - logs:StartQuery
+                  - logs:StopQuery
+                  - logs:StartLiveTail
+                  - secretsmanager:ListSecrets
+                  - secretsmanager:DescribeSecret
+                  - ec2:DescribeVpcs
+                  - ec2:DescribeSubnets
+                  - ec2:DescribeRouteTables
+                  - ec2:DescribeSecurityGroups
+                  - ec2:DescribeNatGateways
+                  - ec2:DescribeInternetGateways
+                  - ec2:DescribeNetworkInterfaces
+                  - ec2:DescribeInstances
+                  - elasticloadbalancing:Describe*
+                  - cognito-idp:List*
+                  - cognito-idp:Describe*
+                  - apigateway:GET
+                  - lambda:List*
+                  - lambda:Get*
+                Resource: "*"
+              # deliberately ABSENT: secretsmanager:GetSecretValue, any write action
+
+Outputs:
+  RoleArn:
+    Value: !GetAtt AWSDeskReadOnlyRole.Arn
+    Description: Register this account id in the platform accounts table

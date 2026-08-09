@@ -9,6 +9,7 @@ import { ECSClient } from "@aws-sdk/client-ecs";
 import { RDSClient } from "@aws-sdk/client-rds";
 import { EC2Client } from "@aws-sdk/client-ec2";
 import { CloudWatchClient } from "@aws-sdk/client-cloudwatch";
+import { CloudWatchLogsClient } from "@aws-sdk/client-cloudwatch-logs";
 import { SecretsManagerClient } from "@aws-sdk/client-secrets-manager";
 
 const REGION = process.env.AWS_REGION ?? "ap-southeast-1";
@@ -59,6 +60,7 @@ const clientCtors = {
   rds: RDSClient,
   ec2: EC2Client,
   cloudwatch: CloudWatchClient,
+  logs: CloudWatchLogsClient,
   secrets: SecretsManagerClient,
 } as const;
 

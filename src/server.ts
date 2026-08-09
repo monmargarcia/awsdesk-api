@@ -4,6 +4,7 @@ import cookie from "@fastify/cookie";
 import crypto from "node:crypto";
 import resourceRoutes from "./routes/resources.js";
 import topologyRoutes from "./routes/topology.js";
+import logRoutes from "./routes/logs.js";
 
 const app = Fastify({ logger: true });
 
@@ -54,6 +55,7 @@ app.addHook("onRequest", async (req, reply) => {
 
 await app.register(resourceRoutes);
 await app.register(topologyRoutes);
+await app.register(logRoutes);
 
 const port = Number(process.env.PORT ?? 3000);
 app.listen({ port, host: "0.0.0.0" });
